@@ -9,22 +9,24 @@ croupier_cards = []
 user_score = 0
 croupier_score = 0
 
-is_running = False
-
 def create_cards():
-    global all_cards
+    """ Creates a deck of cards """
+    cards = []
 
     for color in colors:
         for figure in figures:
             figure_name, figure_value = next(iter(figure.items()))
-            all_cards.append({f'{figure_name} of {color}': figure_value})
+            cards.append({f'{figure_name} of {color}': figure_value})
 
         for counter in range(2, 11):
-            all_cards.append({f'{counter} of {color}': counter})
+            cards.append({f'{counter} of {color}': counter})
 
-    random.shuffle(all_cards)
+    random.shuffle(cards)
+
+    return cards
 
 def init_game():
+    """Initialises the game variables"""
     global all_cards
     global user_cards
     global croupier_cards
@@ -37,9 +39,10 @@ def init_game():
     user_score = 0
     croupier_score = 0
 
-    create_cards()
+    all_cards = create_cards()
 
 def start_game(again):
+    """Starts the game"""
     want_play = input(f"Do you want to play a game {again}? Type 'y' or 'n'.")
 
     while want_play.lower() != 'y' and want_play.lower() != 'n':
@@ -54,16 +57,18 @@ def start_game(again):
         return False
 
 def deal_cards(cards_amount, player_cards):
+    """Deals a number of cards"""
     global all_cards
 
-    for i in range(cards_amount):
+    for _ in range(cards_amount):
         random_card = random.choice(all_cards)
         player_cards.append(random_card)
         all_cards.remove(random_card)
 
-    return count_score(player_cards)
+    return calculate_score(player_cards)
 
-def count_score(cards):
+def calculate_score(cards):
+    """Calculates the score of a cards"""
     score = 0
     for card in cards:
         card_value = next(iter(card.items()))[1]
@@ -72,12 +77,14 @@ def count_score(cards):
     return score
 
 def check_score(score):
-    end = True
+    """Checks the score of a cards is smaller than 21 and can game run"""
     if score < 21:
-        end =  False
-    return end
+        return False
+    else:
+        return True
 
-def who_is_winner():
+def check_winner():
+    """Checks the winner of a game"""
     global user_score
     global croupier_score
 
@@ -96,7 +103,8 @@ def who_is_winner():
     elif user_score == croupier_score:
         print("Draw!\n")
 
-def display_information(is_end):
+def display_information(end):
+    """Displays information about the game"""
     print("Your cards:")
 
     for card in user_cards:
@@ -104,7 +112,7 @@ def display_information(is_end):
         print(f'{card_name} - {card_value} points')
     print(f"Your score: {user_score} points\n")
 
-    if not is_end:
+    if not end:
         print("Croupier first card: \n")
         card_name, card_value = next(iter(croupier_cards[0].items()))
         print(f'{card_name} - {card_value} points')
@@ -116,13 +124,12 @@ def display_information(is_end):
         print(f"Croupier final score: {croupier_score} points")
     print('\n')
 
-create_cards()
 
 print("Welcome to the Blackjack!")
 
 is_running = start_game('')
 
-while(is_running):
+while is_running:
     init_game()
 
     user_score = deal_cards(2, user_cards)
@@ -131,7 +138,7 @@ while(is_running):
     is_end = check_score(user_score)
     display_information(is_end)
 
-    while(not is_end):                           # while player want next card or hasn't a score >= 21
+    while not is_end:                           # while player want next card or hasn't a score >= 21
 
         more_cards = input("Do you want to get another card? Type 'y' or 'n'. \n")
 
@@ -148,11 +155,11 @@ while(is_running):
             print("You don't want to get another card!")
 
     if is_end:
-        if(user_score < 21):
+        if user_score < 21:
             while croupier_score < 17:
                 croupier_score = deal_cards(1, croupier_cards)
 
         display_information(is_end)
-        who_is_winner()
+        check_winner()
 
     is_running = start_game('again')
