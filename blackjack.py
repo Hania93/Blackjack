@@ -10,7 +10,6 @@ user_score = 0
 croupier_score = 0
 
 is_running = False
-next_deal = False
 
 def create_cards():
     global all_cards
@@ -24,7 +23,6 @@ def create_cards():
             all_cards.append({f'{counter} of {color}': counter})
 
     random.shuffle(all_cards)
-    print(all_cards)
 
 def init_game():
     global all_cards
@@ -32,14 +30,12 @@ def init_game():
     global croupier_cards
     global user_score
     global croupier_score
-    global next_deal
 
     all_cards = []
     user_cards = []
     croupier_cards = []
     user_score = 0
     croupier_score = 0
-    next_deal = True
 
     create_cards()
 
@@ -50,7 +46,8 @@ def start_game(again):
         want_play = input("Wrong answer. Type 'y' or 'n'.")
 
     if want_play.lower() == 'y':
-        print("We're starting a new game!")
+        print("\nWe're starting a new game!")
+        print("**************************************************\n")
         return True
     else:
         print(f"You don't want to start the game {again}! Goodbye! See you next time!")
@@ -75,13 +72,49 @@ def count_score(cards):
     return score
 
 def check_score(score):
-    if score > 21:
-        print("You loose!")
-        return False
-    elif score == 21:
-        print("You win!")
-        return True
+    end = True
+    if score < 21:
+        end =  False
+    return end
 
+def who_is_winner():
+    global user_score
+    global croupier_score
+
+    if user_score > 21:
+        print("You lost! Croupier wins!\n")
+
+    elif user_score == 21 or croupier_score > 21:
+        print("You won! Croupier lost!\n")
+
+    elif croupier_score > user_score:
+        print("You lost! Croupier wins!\n")
+
+    elif user_score > croupier_score:
+        print("You won! Croupier lost!\n")
+
+    elif user_score == croupier_score:
+        print("Draw!\n")
+
+def display_information(is_end):
+    print("Your cards:")
+
+    for card in user_cards:
+        card_name, card_value = next(iter(card.items()))
+        print(f'{card_name} - {card_value} points')
+    print(f"Your score: {user_score} points\n")
+
+    if not is_end:
+        print("Croupier first card: \n")
+        card_name, card_value = next(iter(croupier_cards[0].items()))
+        print(f'{card_name} - {card_value} points')
+    else:
+        print("Croupier final cards:")
+        for card in croupier_cards:
+            card_name, card_value = next(iter(card.items()))
+            print(f'{card_name} - {card_value} points')
+        print(f"Croupier final score: {croupier_score} points")
+    print('\n')
 
 create_cards()
 
@@ -92,34 +125,34 @@ is_running = start_game('')
 while(is_running):
     init_game()
 
-    print("We start Blackjack!")
     user_score = deal_cards(2, user_cards)
     croupier_score = deal_cards(2, croupier_cards)
 
-    print("Your cards: ")
-    print(user_cards)
-    print(f"Your score: {user_score}")
-    print("Croupier cards: ")
-    print(croupier_cards)
-    print(f"Croupier score: {croupier_score}")
+    is_end = check_score(user_score)
+    display_information(is_end)
 
-    check_score(user_score)
-    check_score(croupier_score)
+    while(not is_end):                           # while player want next card or hasn't a score >= 21
 
-    while(next_deal):
-        more_cards = input("Do you want to get another card? Type 'y' or 'n'.")
+        more_cards = input("Do you want to get another card? Type 'y' or 'n'. \n")
 
         while more_cards.lower() != 'y' and more_cards.lower() != 'n':
             more_cards = input("Wrong answer. Type 'y' or 'n'.")
 
         if more_cards.lower() == 'y':
-            next_deal = True
             user_score = deal_cards(1, user_cards)
+            is_end = check_score(user_score)
+            display_information(is_end)
 
-            print("Your cards: ")
-            print(user_cards)
-            print(f"Your score: {user_score}")
         else:
-            next_deal = False
+            is_end = True
             print("You don't want to get another card!")
+
+    if is_end:
+        if(user_score < 21):
+            while croupier_score < 17:
+                croupier_score = deal_cards(1, croupier_cards)
+
+        display_information(is_end)
+        who_is_winner()
+
     is_running = start_game('again')
